@@ -79,13 +79,14 @@ New eocpa tokens are no longer issued. A token you received earlier keeps workin
 ```bash
 curl https://mykifrs.eocpa.kr/health
 
-curl -X POST https://mykifrs.eocpa.kr/mcp \
+# Without a credential: 401 and a WWW-Authenticate header
+curl -i -X POST https://mykifrs.eocpa.kr/mcp \
   -H "Content-Type: application/json" \
   -H "Accept: application/json, text/event-stream" \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}'
 ```
 
-A tool call without a credential returns `401` with a `WWW-Authenticate` header that points to the sign-in service. An eocpa token that is not valid returns `403` with a message that says so, and an expired sign-in returns `401` so that the client can sign in again.
+On this endpoint every request without a credential, `initialize` and `tools/list` included, returns `401` with a `WWW-Authenticate` header that points to the sign-in service. An eocpa token that is not valid returns `403` with a message that says so, and an expired sign-in returns `401` so that the client can sign in again.
 
 ### PlayMCP channel
 

@@ -43,7 +43,7 @@ Every tool is read-only and idempotent. No external call is made while serving a
 
 ### 1. Connect
 
-Register the endpoint without a key. The client opens the eocpa.kr sign-in page, where you enter your email, type the verification code sent to it, and allow the connection. If you are new, you sign up on the same page. Discovery (`initialize`, `tools/list`, `ping`) works without signing in, so connector onboarding never fails on authentication.
+Register the endpoint without a key. The client opens the eocpa.kr sign-in page, where you enter your email, type the verification code sent to it, and allow the connection. If you are new, you sign up on the same page. The server answers `401` until you sign in, so a client that supports OAuth detects the sign-in on its own.
 
 **claude.ai and Claude Desktop** — open [Connectors](https://claude.ai/customize/connectors), choose Add → Add custom connector, enter the URL, then connect. On Team and Enterprise plans an Owner adds it first in the organization settings.
 

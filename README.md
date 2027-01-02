@@ -8,7 +8,7 @@ Sources are ranked in two tiers, and tier 1 is served by the two core search too
 
 - Endpoint: `https://mykifrs.eocpa.kr/mcp` (Streamable HTTP, stateless)
 - Protocol: MCP revision `2026-07-28` (per-request metadata, `server/discover`, no handshake) and `2025-11-25` and earlier (`initialize`) are both served on that one endpoint
-- Credential: an eocpa token from [eocpa.kr/token](https://eocpa.kr/token)
+- Sign-in: your email at [eocpa.kr](https://eocpa.kr) when the client connects — the same account works for MyDART and MyFSS
 - Nothing to install: register the URL in claude.ai, Claude Desktop, Claude Code, Cursor, or any Streamable HTTP client
 - Landing page (Korean): [eocpa.kr/mykifrs](https://eocpa.kr/mykifrs)
 
@@ -41,43 +41,38 @@ Every tool is read-only and idempotent. No external call is made while serving a
 
 ## Using the server
 
-### 1. Get a credential
+### 1. Connect
 
-Request an eocpa token at [eocpa.kr/token](https://eocpa.kr/token). Tool calls require it; discovery (`initialize`, `tools/list`, `ping`) works without one, so connector onboarding never fails on authentication.
+Register the endpoint without a key. The client opens the eocpa.kr sign-in page, where you enter your email, type the verification code sent to it, and allow the connection. If you are new, you sign up on the same page. Discovery (`initialize`, `tools/list`, `ping`) works without signing in, so connector onboarding never fails on authentication.
 
-### 2. Connect
+**claude.ai and Claude Desktop** — open [Connectors](https://claude.ai/customize/connectors), choose Add → Add custom connector, enter the URL, then connect. On Team and Enterprise plans an Owner adds it first in the organization settings.
 
-The credential can travel in any of these slots; the server treats them identically:
+```
+https://mykifrs.eocpa.kr/mcp
+```
+
+**Claude Code**
+
+```bash
+claude mcp add --scope user --transport http mykifrs https://mykifrs.eocpa.kr/mcp
+claude mcp login mykifrs
+```
+
+**Other clients that support OAuth** — register the same URL and sign in when asked.
+
+A Claude Code plugin manifest is included at [.claude-plugin/plugin.json](.claude-plugin/plugin.json), and [server.json](server.json) is the manifest for the official MCP Registry.
+
+You can review and remove connections at [eocpa.kr/account](https://eocpa.kr/account).
+
+### 2. If you already have an eocpa token
+
+New eocpa tokens are no longer issued. A token you received earlier keeps working in any of these slots:
 
 | Slot | Example |
 |---|---|
 | Custom header | `x-eocpa-token: <token>` (also accepted: `x-api-key`) |
 | Bearer | `Authorization: Bearer <token>` |
 | Query string | `https://mykifrs.eocpa.kr/mcp?key=<token>` |
-
-**claude.ai (web)** — the custom connector dialog takes a URL only, so put the token in the query string:
-
-```
-https://mykifrs.eocpa.kr/mcp?key=<token>
-```
-
-**Claude Desktop / Claude Code** — bridge with `mcp-remote` so the token stays in a header:
-
-```json
-{
-  "mcpServers": {
-    "mykifrs": {
-      "command": "npx",
-      "args": ["-y", "mcp-remote", "https://mykifrs.eocpa.kr/mcp", "--header", "x-eocpa-token:${EOCPA_TOKEN}"],
-      "env": { "EOCPA_TOKEN": "<token>" }
-    }
-  }
-}
-```
-
-**Clients with a header field** (Cursor and others) — enter the endpoint and the `x-eocpa-token` header directly.
-
-A Claude Code plugin manifest is included at [.claude-plugin/plugin.json](.claude-plugin/plugin.json), and [server.json](server.json) is the manifest for the official MCP Registry.
 
 ### 3. Check
 
@@ -87,11 +82,10 @@ curl https://mykifrs.eocpa.kr/health
 curl -X POST https://mykifrs.eocpa.kr/mcp \
   -H "Content-Type: application/json" \
   -H "Accept: application/json, text/event-stream" \
-  -H "x-eocpa-token: <token>" \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}'
 ```
 
-A tool call without a credential returns `401`; a credential that is present but rejected returns `403` with a message that says so.
+A tool call without a credential returns `401` with a `WWW-Authenticate` header that points to the sign-in service. An eocpa token that is not valid returns `403` with a message that says so, and an expired sign-in returns `401` so that the client can sign in again.
 
 ### PlayMCP channel
 
@@ -104,7 +98,7 @@ The corpus is **not** part of this repository. Standards text is the work of the
 ## Links
 
 - Service page (Korean): [eocpa.kr/mykifrs](https://eocpa.kr/mykifrs)
-- Companion MCP services — one eocpa token works for all three:
+- Companion MCP services — one eocpa.kr account works for all three:
   - [MyDART MCP](https://github.com/taesueocpa/mydart-mcp) — Korean OpenDART disclosures, financial statements and audit reports (KAM, going concern, ICFR)
   - [MyFSS MCP](https://github.com/taesueocpa/myfss-mcp) — FSS/FSC accounting and disclosure supervision documents
-- [eocpa.kr](https://eocpa.kr) — hub and token issuance
+- [eocpa.kr](https://eocpa.kr) — hub and sign-in

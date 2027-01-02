@@ -3,7 +3,7 @@
   "name": "kr.eocpa/mykifrs",
   "title": "MyKIFRS",
   "description": "Full-text search over K-IFRS/K-GAAP standards, Q&A and KASB/KICPA material for Korean accountants",
-  "version": "0.22.1",
+  "version": "0.25.0",
   "websiteUrl": "https://eocpa.kr/mykifrs",
   "remotes": [
     {
@@ -12,9 +12,9 @@
       "headers": [
         {
           "name": "x-eocpa-token",
-          "description": "eocpa token (https://eocpa.kr/token) — shared across MyDART·MyKIFRS·MyFSS. Required for tool calls; discovery (tools/list) works without it.",
+          "description": "Optional. Leave it out and sign in with your email at eocpa.kr when the client connects. An eocpa token you already have also works here.",
           "isSecret": true,
-          "isRequired": true
+          "isRequired": false
         }
       ]
     }

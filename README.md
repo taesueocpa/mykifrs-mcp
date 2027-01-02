@@ -64,17 +64,7 @@ A Claude Code plugin manifest is included at [.claude-plugin/plugin.json](.claud
 
 You can review and remove connections at [eocpa.kr/account](https://eocpa.kr/account).
 
-### 2. If you already have an eocpa token
-
-New eocpa tokens are no longer issued. A token you received earlier keeps working in any of these slots:
-
-| Slot | Example |
-|---|---|
-| Custom header | `x-eocpa-token: <token>` (also accepted: `x-api-key`) |
-| Bearer | `Authorization: Bearer <token>` |
-| Query string | `https://mykifrs.eocpa.kr/mcp?key=<token>` |
-
-### 3. Check
+### 2. Check
 
 ```bash
 curl https://mykifrs.eocpa.kr/health
@@ -86,7 +76,7 @@ curl -i -X POST https://mykifrs.eocpa.kr/mcp \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}'
 ```
 
-On this endpoint every request without a credential, `initialize` and `tools/list` included, returns `401` with a `WWW-Authenticate` header that points to the sign-in service. An eocpa token that is not valid returns `403` with a message that says so, and an expired sign-in returns `401` so that the client can sign in again.
+On this endpoint every request without a credential, `initialize` and `tools/list` included, returns `401` with a `WWW-Authenticate` header that points to the sign-in service. An expired sign-in returns `401` so that the client can sign in again.
 
 ### PlayMCP channel
 

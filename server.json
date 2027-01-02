@@ -8,15 +8,7 @@
   "remotes": [
     {
       "type": "streamable-http",
-      "url": "https://mykifrs.eocpa.kr/mcp",
-      "headers": [
-        {
-          "name": "x-eocpa-token",
-          "description": "Optional. Leave it out and sign in with your email at eocpa.kr when the client connects. An eocpa token you already have also works here.",
-          "isSecret": true,
-          "isRequired": false
-        }
-      ]
+      "url": "https://mykifrs.eocpa.kr/mcp"
     }
   ]
 }
